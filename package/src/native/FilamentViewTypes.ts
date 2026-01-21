@@ -1,5 +1,6 @@
 import { Choreographer } from '../types'
 import { Listener } from '../types/Listener'
+import { Entity } from '../types/Entity'
 import { Dispatcher } from './Dispatcher'
 
 export interface Surface {
@@ -37,4 +38,10 @@ export interface FilamentView {
    * Links the surface with the choreographer. When the view gets destroyed, the choreographer will be stopped.
    */
   setChoreographer(choreographer?: Choreographer): void
+
+  /**
+   * Given 2D screen coordinates, returns the entity at that position.
+   * Returns undefined if no entity is found.
+   */
+  pickEntity(x: number, y: number): Promise<Entity | null>
 }

@@ -6,6 +6,7 @@ import { FilamentContext } from '../hooks/useFilamentContext'
 import { RenderCallback, SwapChain } from 'react-native-filament'
 import type { SurfaceProvider, FilamentView as RNFFilamentView } from '../native/FilamentViewTypes'
 import { Listener } from '../types/Listener'
+import { Entity } from '../types/Entity'
 import { findNodeHandle, GestureResponderEvent } from 'react-native'
 import { Worklets } from 'react-native-worklets-core'
 import { getLogger } from '../utilities/logger/Logger'
@@ -302,6 +303,25 @@ export class FilamentView extends React.PureComponent<FilamentProps> {
     Logger.info('Resuming rendering')
     const { choreographer } = this.getContext()
     choreographer.start()
+  }
+
+  /**
+   * Given 2D screen coordinates, returns the entity at that position.
+   * Returns undefined if no entity is found.
+   */
+  public pickEntity = async (x: number, y: number): Promise<Entity | null> => {
+    if (this.view == null) {
+      throw new Error(
+        'FilamentView#pickEntity called before the view was ready! Did you forget to await on onViewReady?'
+      )
+    }
+
+    const { workletContext } = this.getContext()
+    const view = this.view
+    return await workletContext.runAsync(() => {
+      'worklet'
+      return view.pickEntity(x, y)
+    })
   }
 
   private onTouchStart = (event: GestureResponderEvent) => {
